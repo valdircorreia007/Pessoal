@@ -1,0 +1,73 @@
+import json
+import os
+
+NOME_ARQUIVO = 'biblioteca.txt'
+
+def carregar_livros():
+    """Carrega a lista de livros do arquivo."""
+    if os.path.exists(NOME_ARQUIVO):
+        with open(NOME_ARQUIVO, 'r', encoding='utf-8') as f:
+            try:
+                # O arquivo armazena cada livro como uma linha JSON
+                livros = [json.loads(linha) for linha in f]
+                return livros
+            except json.JSONDecodeError:
+                print("Aviso: O arquivo de dados está corrompido ou vazio. Iniciando lista vazia.")
+                return []
+    return []
+
+def salvar_livros(livros):
+    """Salva a lista de livros no arquivo."""
+    with open(NOME_ARQUIVO, 'w', encoding='utf-8') as f:
+        for livro in livros:
+            f.write(json.dumps(livro) + '\n')
+
+def adicionar_livro(livros):
+    """Permite ao usuário adicionar um novo livro."""
+    print("\n--- Adicionar Novo Livro ---")
+    titulo = input("Digite o título do livro: ").strip()
+    autor = input("Digite o autor do livro: ").strip()
+
+    if titulo and autor:
+        novo_livro = {"titulo": titulo, "autor": autor}
+        livros.append(novo_livro)
+        salvar_livros(livros)
+        print(f"\nLivro '{titulo}' adicionado com sucesso!")
+    else:
+        print("\nTítulo e autor não podem ser vazios.")
+
+def listar_livros(livros):
+    """Lista todos os livros na biblioteca."""
+    print("\n--- Sua Biblioteca ---")
+    if not livros:
+        print("Sua biblioteca está vazia.")
+        return
+
+    for i, livro in enumerate(livros, 1):
+        print(f"{i}. Título: {livro['titulo']} | Autor: {livro['autor']}")
+
+def menu():
+    """Exibe o menu de opções."""
+    livros = carregar_livros()
+    while True:
+        print("\n=========================")
+        print("  Gerenciador de Livros")
+        print("=========================")
+        print("1. Adicionar Livro")
+        print("2. Listar Todos os Livros")
+        print("3. Sair")
+        
+        escolha = input("Escolha uma opção (1-3): ")
+
+        if escolha == '1':
+            adicionar_livro(livros)
+        elif escolha == '2':
+            listar_livros(livros)
+        elif escolha == '3':
+            print("Saindo do programa. Até mais!")
+            break
+        else:
+            print("Opção inválida. Tente novamente.")
+
+if __name__ == '__main__':
+    menu()
